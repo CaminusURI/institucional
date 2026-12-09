@@ -1,0 +1,15 @@
+{
+  "name": "caminus-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node gerar.ts",
+    "test": "node --test portal.test.mjs"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4",
+    "github-slugger": "2.0.0",
+    "markdown-it": "15.0.3",
+    "sass": "1.93.3"
+  }
+}
