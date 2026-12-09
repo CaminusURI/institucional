@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { strToU8, zipSync } from 'fflate';
 import { catalogar, repositorio } from './catalogo.ts';
+import { inicio } from './pagina.ts';
 import { montar } from './gerar.ts';
 
 function pacote(tag, extra = {}) {
@@ -71,4 +72,25 @@ test('recusa VERSION divergente, caminhos externos e origem de download alterada
   await assert.rejects(catalogar([r], async () => pacote('v0.3.0', { '../outro.md': '# Outro' })), /Caminho inválido/);
   const adulterado = { ...r, assets: [{ ...r.assets[0], browser_download_url: 'https://example.org/doc.zip' }] };
   await assert.rejects(catalogar([adulterado], () => assert.fail('Download indevido')), /Origem/);
+});
+
+test('a apresentação acompanha a descrição do repositório ou o README da versão documentada', async () => {
+  const historicas = await catalogar([release('v0.2.0')]);
+  assert.match(inicio(historicas, 'Primeira descrição'), /<p>Primeira descrição<\/p>/);
+  const revisada = inicio(historicas, 'Nova descrição');
+  assert.match(revisada, /<p>Nova descrição<\/p>/);
+  assert.doesNotMatch(revisada, /Primeira descrição|Uma pasta para cada nome/);
+  assert.ok(!inicio(historicas, '').includes('Nova descrição'));
+
+  for (const variante of ['Inicial', 'Revisado']) {
+    const fonte = '# Produto ' + variante + '\n\n[![Build](https://example.org/badge.svg)](https://example.org/)\n\nResumo ' +
+      variante + ' & detalhes.\n\n- **Recurso ' + variante + '** detalhe da versão.\n\n## Uso\n\nOutro assunto.';
+    const zip = pacote('v0.3.0', { 'README.md': fonte });
+    const documentadas = await catalogar([release('v0.3.0', zip)], async () => zip);
+    const html = inicio(documentadas, 'Descrição externa que não deve entrar');
+    assert.ok(html.includes('<h1>Produto ' + variante + '</h1>'));
+    assert.ok(html.includes('<p>Resumo ' + variante + ' &amp; detalhes.</p>'));
+    assert.ok(html.includes('<h3>Recurso ' + variante + '</h3><p>detalhe da versão.</p>'));
+    assert.doesNotMatch(html, /Descrição externa|Outro assunto/);
+  }
 });

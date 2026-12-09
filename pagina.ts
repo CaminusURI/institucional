@@ -1,5 +1,7 @@
 import { repositorio, type Versao } from './catalogo.ts';
 
+import { resumo } from './markdown.ts';
+
 export const dominio = 'https://caminus.jcem.pro';
 export const escapar = (v: string) => v.replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -14,8 +16,8 @@ export function pagina(titulo: string, descricao: string, caminho: string, corpo
 <header><a class="wordmark" href="/"><i aria-hidden="true"></i>Caminus</a>
 <nav aria-label="Principal"><a href="/#guias">Documentação</a><a href="/#downloads">Downloads</a><a href="${repositorio}">GitHub ↗</a></nav></header>
 ${corpo}
-<footer class="foot"><span>Caminus · <a href="https://www.jeancarloem.com">JeanCarloEM</a></span>
-<nav aria-label="Rodapé"><a href="${escapar(licenca)}">Licença MPL 2.0</a><a href="${repositorio}/releases">Releases no GitHub ↗</a></nav></footer></div></body></html>`;
+<footer class="foot"><span>Caminus · <a href="${repositorio}">Repositório do produto</a></span>
+<nav aria-label="Rodapé"><a href="${escapar(licenca)}">Licença</a><a href="${repositorio}/releases">Releases no GitHub ↗</a></nav></footer></div></body></html>`;
 }
 
 export const caminhoVersao = (tag: string) => '/docs/' + tag + '/';
@@ -28,32 +30,38 @@ export function seletor(versoes: Versao[], atual: Versao, destino: (v: Versao) =
   return `<details class="versoes"><summary>Versão ${atual.tag}</summary><ul>${itens}</ul></details>`;
 }
 
-export function inicio(versoes: Versao[]) {
+export function inicio(versoes: Versao[], descricaoRepositorio: string) {
   const documentada = versoes.find(v => v.documentos);
   const atual = documentada ?? versoes[0];
   const base = caminhoVersao(atual.tag);
-  const links: [string, string, string][] = [
-    ['uso/instalacao.html', 'Instalar e usar', 'Da extração do pacote ao primeiro link.'],
-    ['tecnica/arquitetura.html', 'Arquitetura e operação', 'Entenda o resolvedor, os dados e o build.'],
-    ['rcf/index.html', 'Especificação do Caminus', 'Consulte os contratos e critérios de aceite no RCF.']
-  ];
-  const guiaDisponivel = (path: string) => documentada?.documentos?.has(
-    path === 'rcf/index.html' ? 'RCF.md' : '_i.caminus/docs/' + path.replace(/\.html$/, '.md'));
-  const guias = documentada ? links.filter(([path]) => guiaDisponivel(path)).map(([path, nome, detalhe]) =>
-    `<a href="${base + path}"><span><strong>${nome}</strong><small>${detalhe}</small></span><span aria-hidden="true">→</span></a>`).join('')
-    : '<p>As versões publicadas ainda não oferecem um pacote de documentação.</p>';
+  const textos = documentada?.documentos;
+  const apresentacao = textos ? resumo(textos.get('README.md')!) : {
+    titulo: 'Caminus', descricao: descricaoRepositorio, recursos: []
+  };
+  const instalacao = textos?.has('_i.caminus/docs/uso/instalacao.md');
+  const guias = [
+    ['_i.caminus/docs/uso/instalacao.md', 'uso/instalacao.html'],
+    ['_i.caminus/docs/tecnica/arquitetura.md', 'tecnica/arquitetura.html'],
+    ['RCF.md', 'rcf/index.html']
+  ].flatMap(([nome, caminho]) => {
+    const fonte = textos?.get(nome);
+    if (!fonte) return [];
+    const { titulo } = resumo(fonte);
+    return [`<a href="${base + caminho}"><strong>${escapar(titulo)}</strong><span aria-hidden="true">→</span></a>`];
+  }).join('');
+  const recursos = apresentacao.recursos.map(r => `<div>${r.nome ? '<h3>' + escapar(r.nome) + '</h3>' : ''}<p>${escapar(r.detalhe)}</p></div>`).join('');
+  const atalhos = `<div><h3><a href="https://d.caminus.jcem.pro/">Demonstração ↗</a></h3></div>
+<div><h3><a href="${versoes[0].url}">Release ${versoes[0].tag} ↗</a></h3></div>`;
   const downloads = versoes.map(v => `<li><div><a href="${escapar(v.url)}">Caminus ${v.tag}</a><br>
 <a href="${caminhoVersao(v.tag)}"><small>${v.documentos ? 'Documentação' : 'Documentação indisponível'}</small></a></div>
 <div class="actions">${v.arquivos.map(a => `<a class="button" href="${escapar(a.browser_download_url)}">Baixar ${escapar(a.name)} <small>(${a.size.toLocaleString('pt-BR')} bytes)</small></a>`).join('')}</div></li>`).join('');
-  const desc = 'Publique links curtos no seu domínio. O Caminus encontra cada destino no navegador usando os arquivos da sua hospedagem estática.';
-  return pagina('Links curtos no seu domínio', desc, '/', `<main id="conteudo">
-<section class="hero"><div><h1>Links curtos no seu domínio.</h1>
-<p>Guarde os destinos em arquivos do seu site. O Caminus lê o endereço curto e leva quem o abriu até a página certa, direto no navegador.</p>
-<div class="actions"><a class="button" href="${guiaDisponivel('uso/instalacao.html') ? base + 'uso/instalacao.html' : '#downloads'}">${guiaDisponivel('uso/instalacao.html') ? 'Instalar no meu site' : 'Baixar o Caminus'}</a><a href="https://d.caminus.jcem.pro/">Abrir a demonstração ↗</a></div>
-</div><figure><img src="/assets/paisagem.webp" width="852" height="626" alt="Placa de estrada com uma seta luminosa, ilustração da interface do Caminus."></figure></section>
-<section class="band"><h2>De onde vem o destino?</h2><div class="features"><div><h3>Uma pasta para cada nome</h3><p>Use caminhos que façam sentido para quem lê, como <code>/guia/inicio/</code>. O destino fica em um pequeno arquivo de texto nessa pasta.</p></div>
-<div><h3>Um arquivo para vários códigos</h3><p>Para uma coleção de links, vários destinos podem compartilhar um arquivo compacto. O navegador calcula qual arquivo consultar e faz um único pedido de dados.</p></div></div></section>
-<section class="band" id="guias"><div><h2>Documentação</h2>${seletor(versoes, atual, v => caminhoVersao(v.tag))}</div><div class="guides">${guias}</div></section>
-<section class="band" id="downloads"><div><h2>Downloads</h2><p>Pacotes para hospedagem estática.</p></div><ul class="downloads">${downloads}</ul></section>
+  return pagina(apresentacao.titulo, apresentacao.descricao, '/', `<main id="conteudo">
+<section class="hero"><div><h1>${escapar(apresentacao.titulo)}</h1>
+${apresentacao.descricao ? '<p>' + escapar(apresentacao.descricao) + '</p>' : ''}
+<div class="actions"><a class="button" href="${instalacao ? base + 'uso/instalacao.html' : '#downloads'}">${instalacao ? 'Instalar no meu site' : 'Baixar o Caminus'}</a><a href="https://d.caminus.jcem.pro/">Abrir a demonstração ↗</a></div>
+</div><figure><img src="/assets/paisagem.webp" width="852" height="626" alt="Placa de estrada com uma seta luminosa."></figure></section>
+<section class="band"><h2>${recursos ? 'Sobre o projeto' : 'Explorar o Caminus'}</h2><div class="features">${recursos || atalhos}</div></section>
+<section class="band" id="guias"><div><h2>Documentação</h2>${seletor(versoes, atual, v => caminhoVersao(v.tag))}</div><div class="guides">${guias || '<p>As versões publicadas ainda não oferecem um pacote de documentação.</p>'}</div></section>
+<section class="band" id="downloads"><div><h2>Downloads</h2></div><ul class="downloads">${downloads}</ul></section>
 </main>`, licencaVersao(atual));
 }

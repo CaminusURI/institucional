@@ -16,6 +16,14 @@ export type Versao = {
   tag: string; url: string; arquivos: Asset[]; pacote?: Asset; documentos?: Map<string, string>;
 };
 
+export async function descricaoOficial(): Promise<string> {
+  const { stdout } = await exec('gh', ['api', 'repos/' + identificador], { encoding: 'utf8' });
+  const dados = JSON.parse(stdout);
+  if (dados.html_url !== repositorio) throw Error('Origem dos metadados do projeto inválida.');
+  if (dados.description !== null && typeof dados.description !== 'string') throw Error('Descrição do projeto inválida.');
+  return dados.description?.trim() ?? '';
+}
+
 export async function releasesOficiais(): Promise<Release[]> {
   const { stdout } = await exec('gh', ['api', '--paginate', '--slurp', 'repos/' + identificador + '/releases'],
     { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });

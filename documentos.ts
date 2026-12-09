@@ -1,12 +1,8 @@
 import { posix } from 'node:path';
 import Slugger from 'github-slugger';
-import MarkdownIt from 'markdown-it';
+import { analisar, md } from './markdown.ts';
 import { repositorio, type Versao } from './catalogo.ts';
 import { caminhoVersao, escapar, licencaVersao, pagina, seletor } from './pagina.ts';
-
-const md = new MarkdownIt({ html: false });
-md.renderer.rules.table_open = () => '<div class="table-scroll"><table>';
-md.renderer.rules.table_close = () => '</table></div>';
 
 function mapear(nome: string): [string, string] {
   if (nome === 'README.md') return ['index.html', 'Projeto'];
@@ -28,9 +24,7 @@ export function paginasDosDocumentos(v: Versao, versoes: Versao[]): Map<string, 
   }
   const docs = new Map([...v.documentos].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([nome, conteudo]) => {
     const [caminho, grupo] = mapear(nome);
-    // O README pode trazer a marca decorativa inline no primeiro título.
-    const texto = conteudo.replace(/^#\s+<img\b[^>\n]*>\s+/i, '# ');
-    const tokens = md.parse(texto, {});
+    const tokens = analisar(conteudo);
     const slug = new Slugger();
     const ids = new Set<string>();
     let titulo = '';

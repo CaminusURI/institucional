@@ -3,14 +3,14 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as sass from 'sass';
-import { catalogar, releasesOficiais, type Versao } from './catalogo.ts';
+import { catalogar, descricaoOficial, releasesOficiais, type Versao } from './catalogo.ts';
 import { paginasDosDocumentos } from './documentos.ts';
 import { caminhoVersao, dominio, inicio } from './pagina.ts';
 
 const raiz = fileURLToPath(new URL('.', import.meta.url));
 
-export async function montar(versoes: Versao[], destino: string) {
-  const paginas = new Map<string, string>([['/index.html', inicio(versoes)]]);
+export async function montar(versoes: Versao[], destino: string, descricaoRepositorio = '') {
+  const paginas = new Map<string, string>([['/index.html', inicio(versoes, descricaoRepositorio)]]);
   const caminho = caminhoVersao((versoes.find(v => v.documentos) ?? versoes[0]).tag);
   paginas.set('/docs/index.html', `<!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta http-equiv="refresh" content="0;url=${caminho}"><link rel="canonical" href="${dominio + caminho}">
@@ -51,7 +51,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const anterior = join(trabalho, 'anterior');
   const destino = join(raiz, 'dist');
   try {
-    const catalogo = await montar(versoes, estagio);
+    const descricao = versoes.some(v => v.documentos) ? '' : await descricaoOficial();
+    const catalogo = await montar(versoes, estagio, descricao);
     let preservado = false;
     try { await rename(destino, anterior); preservado = true; }
     catch (erro) { if (erro.code !== 'ENOENT') throw erro; }

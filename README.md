@@ -2,9 +2,11 @@
 
 Este repositório publica a apresentação, os downloads e a documentação do Caminus em [caminus.jcem.pro](https://caminus.jcem.pro/). A demonstração do resolvedor tem domínio e instalação próprios. [Demonstração](https://d.caminus.jcem.pro/) · [Produto](https://github.com/CaminusURI/Caminus)
 
-## De onde vem a documentação
+## De onde vêm a apresentação e a documentação
 
 O build consulta os releases públicos estáveis de `CaminusURI/Caminus`. Para a tag `vX.Y.Z`, lê o asset anexado `caminus-docs-X.Y.Z.zip`. As tags são ordenadas numericamente. Rascunhos e pré-releases ficam fora do catálogo. Quando um release histórico carece do ZIP, o seletor apresenta a indisponibilidade e oferece o link da versão no GitHub.
+
+A página inicial usa o título, o primeiro parágrafo de texto e a primeira lista introdutória do README contido no ZIP da versão documentada mais recente. Os links dos guias usam seus próprios títulos. Enquanto nenhum release possui documentação, a apresentação vem do campo de descrição do repositório oficial no GitHub. Se a descrição estiver vazia, a página oferece apenas navegação e downloads.
 
 O pacote contém `VERSION` com `X.Y.Z`, `README.md`, `LICENSE.md`, `RCF.md` e as árvores Markdown `_i.rcf/` e `_i.caminus/docs/`. O gerador confere a origem dos downloads, o tamanho, o digest quando fornecido pelo GitHub, o identificador de versão, os nomes de arquivo, links internos e âncoras. Os Markdown são tratados como conteúdo, sem executar scripts ou HTML do pacote. Uma falha na API, no download ou na validação interrompe o build e preserva a publicação anterior.
 
