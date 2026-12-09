@@ -14,7 +14,7 @@ export async function montar(versoes: Versao[], destino: string) {
   const caminho = caminhoVersao((versoes.find(v => v.documentos) ?? versoes[0]).tag);
   paginas.set('/docs/index.html', `<!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta http-equiv="refresh" content="0;url=${caminho}"><link rel="canonical" href="${dominio + caminho}">
-<title>DocumentaÃ§Ã£o Â· Caminus</title><p><a href="${caminho}">Abrir a documentaÃ§Ã£o do Caminus</a></p></html>`);
+<title>Documentação · Caminus</title><p><a href="${caminho}">Abrir a documentação do Caminus</a></p></html>`);
   for (const v of versoes) {
     for (const [arquivo, html] of paginasDosDocumentos(v, versoes)) paginas.set(arquivo, html);
   }
@@ -57,7 +57,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
     try { await rename(estagio, destino); }
     catch (erro) { if (preservado) await rename(anterior, destino); throw erro; }
-    console.log('VersÃµes oficiais:', catalogo.versoes.length, '| DocumentaÃ§Ã£o padrÃ£o:', catalogo.padrao ?? 'indisponÃ­vel');
+    console.log('Versões oficiais:', catalogo.versoes.length, '| Documentação padrão:', catalogo.padrao ?? 'indisponível');
   } finally {
     await rm(trabalho, { recursive: true, force: true });
   }

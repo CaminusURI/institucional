@@ -38,7 +38,9 @@ test('mantém conteúdo, navegação e confirmação de origem por versão', asy
   assert.equal(catalogo.padrao, 'v0.10.0');
   const abrir = path => readFile(join(temp, path), 'utf8');
   assert.match(await abrir('docs/index.html'), /url=\/docs\/v0\.10\.0\//);
-  assert.match(await abrir('index.html'), /d\.caminus\.jcem\.pro/);
+  const inicio = await abrir('index.html');
+  assert.match(inicio, /d\.caminus\.jcem\.pro/);
+  assert.ok(inicio.includes('Abrir a demonstração'));
   for (const tag of baixados) {
     const html = await abrir('docs/' + tag + '/index.html');
     assert.ok(html.includes('/docs/' + tag + '/uso/instalacao.html#passos'));
